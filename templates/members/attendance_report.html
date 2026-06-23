@@ -1,0 +1,131 @@
+{% extends 'members/base2.html' %}
+{% block title %}Attendance Report{% endblock %}
+{% block content %}
+{% load static %}
+
+<div class="w-full max-w-6xl mx-auto px-4 py-12">
+  <!-- Header -->
+  <div class="mb-12 text-center">
+    <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Attendance Report</h1>
+    <div class="mx-auto mt-4 w-20 h-1.5 bg-orange-500 rounded-full"></div>
+    <p class="text-gray-500 mt-4 text-lg">Track and analyze attendance statistics</p>
+  </div>
+
+  <!-- Filter Form -->
+  <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 md:p-8 mb-10 border border-gray-100">
+    <h2 class="text-lg font-bold text-gray-800 mb-6 flex items-center">
+      <i class="fas fa-filter text-orange-500 mr-2"></i> Filter by Date Range
+    </h2>
+    
+    <form method="GET" action="{% url 'attendance_report' %}" class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+      <div class="space-y-2">
+        <label for="start_date" class="block text-sm font-semibold text-gray-700">Start Date</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fas fa-calendar-alt"></i></span>
+          <input type="date" id="start_date" name="start_date" value="{{ start_date }}" class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all">
+        </div>
+      </div>
+      
+      <div class="space-y-2">
+        <label for="end_date" class="block text-sm font-semibold text-gray-700">End Date</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400"><i class="fas fa-calendar-alt"></i></span>
+          <input type="date" id="end_date" name="end_date" value="{{ end_date }}" class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all">
+        </div>
+      </div>
+      
+      <div class="flex gap-3">
+        <button type="submit" class="flex-1 py-3 bg-orange-600 text-white font-bold rounded-xl hover:bg-orange-700 transition-all flex items-center justify-center">
+          <i class="fas fa-filter mr-2"></i> Filter
+        </button>
+        <button type="submit" name="reset" value="true" class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all flex items-center justify-center">
+          <i class="fas fa-redo-alt mr-2"></i> Reset
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+    {% for title, count, members, icon, color in stats %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex items-center space-x-4 hover:shadow-lg transition-all duration-300">
+      <div class="p-4 bg-{{ color }}-50 rounded-xl text-{{ color }}-600">
+        <i class="fas fa-{{ icon }} text-2xl"></i>
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">{{ title }}</p>
+        <h3 class="text-3xl font-extrabold text-gray-900">{{ count|default:0 }}</h3>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Attendance Table Card -->
+  <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 md:p-8 border border-gray-100">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+      <h2 class="text-xl font-bold text-gray-800">Attendance Overview</h2>
+      <a href="{% url 'export_attendance_report' %}" class="px-5 py-3 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 transition-all flex items-center text-sm">
+        <i class="fas fa-file-export mr-2"></i> Export CSV
+      </a>
+    </div>
+    
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="text-gray-400 text-xs uppercase tracking-wider border-b border-gray-100">
+            <th class="pb-4">Type</th>
+            <th class="pb-4">Count</th>
+            <th class="pb-4">Distribution</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% with total=worship_service_count|add:event_attendance_count|add:visitor_count %}
+          {% if total > 0 %}
+          {% with w_p=worship_service_count|floatformat:0 e_p=event_attendance_count|floatformat:0 v_p=visitor_count|floatformat:0 %}
+          <tr class="group">
+            <td class="py-5 font-semibold text-gray-700">Lecture Hours</td>
+            <td class="py-5 text-gray-600">{{ worship_service_count }}</td>
+            <td class="py-5 w-1/3">
+              <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: {{ w_p }}%"></div></div>
+              <span class="text-xs text-gray-400 mt-1 block">{{ w_p }}%</span>
+            </td>
+          </tr>
+          <tr class="group">
+            <td class="py-5 font-semibold text-gray-700">Events</td>
+            <td class="py-5 text-gray-600">{{ event_attendance_count }}</td>
+            <td class="py-5 w-1/3">
+              <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-purple-500 h-2 rounded-full" style="width: {{ e_p }}%"></div></div>
+              <span class="text-xs text-gray-400 mt-1 block">{{ e_p }}%</span>
+            </td>
+          </tr>
+          <tr class="group">
+            <td class="py-5 font-semibold text-gray-700">Visitors</td>
+            <td class="py-5 text-gray-600">{{ visitor_count }}</td>
+            <td class="py-5 w-1/3">
+              <div class="w-full bg-gray-100 rounded-full h-2"><div class="bg-orange-500 h-2 rounded-full" style="width: {{ v_p }}%"></div></div>
+              <span class="text-xs text-gray-400 mt-1 block">{{ v_p }}%</span>
+            </td>
+          </tr>
+          {% endwith %}
+          {% else %}
+          <tr><td colspan="3" class="py-10 text-center text-gray-400 italic">No attendance data available.</td></tr>
+          {% endif %}
+          {% endwith %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.rounded-2xl, .rounded-3xl');
+    cards.forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(15px)';
+      el.style.transition = 'all 0.5s ease-out';
+      setTimeout(() => { el.style.opacity = '1'; el.style.transform = 'translateY(0)'; }, i * 100);
+    });
+  });
+</script>
+{% endblock %}

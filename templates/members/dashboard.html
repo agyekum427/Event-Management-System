@@ -1,0 +1,111 @@
+{% extends 'members/base2.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="w-full max-w-7xl mx-auto px-4 py-10">
+  <!-- Dashboard Header -->
+  <div class="mb-12 text-center">
+    <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">Welcome to Your Dashboard</h1>
+    <div class="mx-auto mt-4 w-24 h-1.5 bg-orange-500 rounded-full"></div>
+    <p class="text-gray-500 mt-4 text-lg">Manage members, track attendance, and visualize trends effortlessly</p>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
+    <!-- Total Members -->
+    <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 border border-gray-100 hover:shadow-2xl transition-all duration-300">
+      <div class="flex items-center space-x-4">
+        <div class="p-4 bg-blue-50 rounded-2xl text-blue-600"><i class="fas fa-users text-xl"></i></div>
+        <div>
+          <p class="text-sm font-semibold text-gray-500">Total Members</p>
+          <h3 class="text-3xl font-bold text-gray-900">{{ total_members }}</h3>
+        </div>
+      </div>
+      <div class="mt-4 text-sm font-medium {% if member_growth >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+        {% if member_growth >= 0 %}<i class="fas fa-arrow-up mr-1"></i>+{{ member_growth }}%{% else %}<i class="fas fa-arrow-down mr-1"></i>{{ member_growth }}%{% endif %} this month
+      </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 border border-gray-100 hover:shadow-2xl transition-all duration-300">
+      <div class="flex items-center space-x-4">
+        <div class="p-4 bg-green-50 rounded-2xl text-green-600"><i class="fas fa-clock text-xl"></i></div>
+        <div>
+          <p class="text-sm font-semibold text-gray-500">Attendance</p>
+          <h3 class="text-3xl font-bold text-gray-900">{{ worship_service_count }}</h3>
+        </div>
+      </div>
+      <div class="mt-4 text-sm font-medium {% if worship_growth >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+        {% if worship_growth >= 0 %}<i class="fas fa-arrow-up mr-1"></i>+{{ worship_growth }}%{% else %}<i class="fas fa-arrow-down mr-1"></i>{{ worship_growth }}%{% endif %} increase
+      </div>
+    </div>
+
+    <!-- Event Attendance -->
+    <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 border border-gray-100 hover:shadow-2xl transition-all duration-300">
+      <div class="flex items-center space-x-4">
+        <div class="p-4 bg-orange-50 rounded-2xl text-orange-600"><i class="fas fa-calendar-day text-xl"></i></div>
+        <div>
+          <p class="text-sm font-semibold text-gray-500">Event Attendance</p>
+          <h3 class="text-3xl font-bold text-gray-900">{{ event_attendance_count }}</h3>
+        </div>
+      </div>
+      <div class="mt-4 text-sm font-medium {% if event_growth <= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+        {% if event_growth <= 0 %}<i class="fas fa-arrow-up mr-1"></i>+{{ event_growth|stringformat:"+d"|slice:"1:" }}%{% else %}<i class="fas fa-arrow-down mr-1"></i>-{{ event_growth }}%{% endif %} change
+      </div>
+    </div>
+  </div>
+
+  <!-- Trends Section -->
+  <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 md:p-8 mb-10 border border-gray-100">
+    <div class="flex justify-between items-center mb-8">
+      <h2 class="text-xl font-bold text-gray-800">Attendance Trends</h2>
+      <div class="flex bg-gray-100 rounded-lg p-1">
+        <button class="px-4 py-1.5 text-sm font-medium text-gray-600 rounded-md">Week</button>
+        <button class="px-4 py-1.5 text-sm font-bold bg-white text-orange-600 shadow-sm rounded-md">Month</button>
+        <button class="px-4 py-1.5 text-sm font-medium text-gray-600 rounded-md">Year</button>
+      </div>
+    </div>
+    <div class="h-80"><canvas id="attendanceTrendChart"></canvas></div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    {% for title, link, icon, color in actions %}
+    <a href="{% url link %}" class="group bg-white p-8 rounded-3xl shadow-lg border border-gray-100 hover:border-{{ color }}-200 transition-all duration-300 text-center">
+      <div class="w-16 h-16 mx-auto bg-{{ color }}-50 text-{{ color }}-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        <i class="fas fa-{{ icon }} text-2xl"></i>
+      </div>
+      <h3 class="text-lg font-bold text-gray-900 mb-2">{{ title }}</h3>
+      <p class="text-sm text-gray-500">Quickly manage your {{ title|lower }} records</p>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  // Trend Chart logic preserved
+  const ctx = document.getElementById('attendanceTrendChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: {{ trend_labels|safe }},
+      datasets: [{
+        label: 'Attendance',
+        data: {{ trend_data|safe }},
+        borderColor: '#f97316',
+        backgroundColor: 'rgba(249, 115, 22, 0.05)',
+        tension: 0.4,
+        fill: true,
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }
+    }
+  });
+</script>
+{% endblock %}

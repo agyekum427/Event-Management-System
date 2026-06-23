@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Church CRM{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2c6ed5',
+                        'primary-dark': '#1b5bbf',
+                        secondary: '#ff7400',
+                        'secondary-dark': '#e66a00',
+                        'text-dark': '#344767',
+                        'light-bg': '#f8f9fa',
+                        'border-color': '#eaedf2',
+                    },
+                    fontFamily: { 'poppins': ['Poppins', 'sans-serif'] },
+                    boxShadow: { 'card': '0 7px 14px 0 rgba(65, 69, 88, 0.1), 0 3px 6px 0 rgba(0, 0, 0, 0.07)' }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .sidebar-overlay { background-color: rgba(0, 0, 0, 0.5); transition: opacity 0.3s ease; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @media (max-width: 768px) {
+            .mobile-sidebar-hidden { transform: translateX(-100%); }
+            .mobile-sidebar-visible { transform: translateX(0); }
+        }
+    </style>
+</head>
+
+<body class="bg-light-bg text-text-dark">
+    <div id="mobileMenuToggle" class="fixed top-4 left-4 z-50 md:hidden bg-white p-3 rounded-xl shadow-lg cursor-pointer hover:bg-gray-50 transition-colors">
+        <button class="text-gray-700 focus:outline-none">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+    </div>
+    
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden"></div>
+    
+    <div class="flex">
+        <nav id="sidebar" class="fixed h-screen w-72 bg-gradient-to-b from-gray-800 to-gray-900 text-white transition-all duration-300 shadow-2xl z-50 overflow-y-auto no-scrollbar mobile-sidebar-hidden md:mobile-sidebar-visible">
+            <div class="flex flex-col h-full">
+                <div class="p-6 text-center text-lg font-bold tracking-wider border-b border-white/10">
+                    Traveller's Event Portal
+                </div>
+                
+                <button id="toggleButton" class="w-full text-left px-8 py-4 text-white/50 hover:bg-white/10 transition-all duration-300 hidden md:block">
+                    <i id="toggleIcon" class="fas fa-angle-left"></i>
+                </button>
+
+                <div class="flex-1 overflow-y-auto py-4">
+                    <ul class="space-y-1">
+                        <li><a href="{% url 'dashboard' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-chart-line w-6 text-center"></i><span class="ml-3 font-medium">Dashboard</span></a></li>
+                        <li><a href="{% url 'member_list' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-users w-6 text-center"></i><span class="ml-3 font-medium">Member List</span></a></li>
+                        <li><a href="{% url 'add_member' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-user-plus w-6 text-center"></i><span class="ml-3 font-medium">Register Member</span></a></li>
+                        <li><a href="{% url 'attendance_report' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-clipboard-list w-6 text-center"></i><span class="ml-3 font-medium">Attendance Report</span></a></li>
+                        <li><a href="{% url 'set_attendance_type' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-cog w-6 text-center"></i><span class="ml-3 font-medium">Attendance Type</span></a></li>
+                        <li><a href="{% url 'add_visitor' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-user-tag w-6 text-center"></i><span class="ml-3 font-medium">Register Visitor</span></a></li>
+                        <li><a href="{% url 'visitor_list' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-user-friends w-6 text-center"></i><span class="ml-3 font-medium">Visitor List</span></a></li>
+                        
+                        {% if user.is_authenticated and user.is_superuser %}
+                        <li><a href="{% url 'admin_signup' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-user-shield w-6 text-center"></i><span class="ml-3 font-medium">Create Admin</span></a></li>
+                        {% endif %}
+                        {% if user.is_authenticated and user.is_staff %}
+                        <li><a href="{% url 'signup' %}" class="flex items-center px-6 py-3 mx-3 rounded-lg text-white/70 hover:bg-secondary hover:text-white transition-all duration-300"><i class="fas fa-user-plus w-6 text-center"></i><span class="ml-3 font-medium">Create User</span></a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                
+                <div class="border-t border-white/10 p-4">
+                    <ul>
+                        {% if user.is_authenticated %}
+                        <li><a href="{% url 'logout' %}" class="flex items-center px-5 py-3 rounded-lg text-white/70 hover:bg-red-600 hover:text-white transition-all duration-300"><i class="fas fa-sign-out-alt w-5 text-center"></i><span class="ml-3 text-sm truncate">Sign Out ({{ user.username }})</span></a></li>
+                        {% else %}
+                        <li><a href="{% url 'login' %}?next={{ request.path }}" class="flex items-center px-5 py-3 rounded-lg text-white/70 hover:bg-blue-600 hover:text-white transition-all duration-300"><i class="fas fa-sign-in-alt w-5 text-center"></i><span class="ml-3 text-sm">Sign In</span></a></li>
+                        <li><a href="{% url 'signup' %}" class="flex items-center px-5 py-3 mt-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-all duration-300 shadow-md"><i class="fas fa-user-plus w-5 text-center"></i><span class="ml-3 text-sm">Create Account</span></a></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <main id="mainContent" class="ml-0 md:ml-64 p-4 md:p-10 w-full min-h-screen transition-all duration-300 pt-20 md:pt-10">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // --- Logic remains strictly unchanged as requested ---
+        function setupSidebarToggle() {
+            const sidebar = document.getElementById('sidebar');
+            const toggleButton = document.getElementById('toggleButton');
+            const mainContent = document.getElementById('mainContent');
+            const toggleIcon = document.getElementById('toggleIcon');
+            const sidebarLinks = document.querySelectorAll('#sidebar a span');
+            
+            function toggleSidebar() {
+                const isCollapsed = sidebar.classList.toggle('w-20');
+                sidebar.classList.toggle('w-64', !isCollapsed);
+                mainContent.classList.toggle('ml-20', isCollapsed);
+                mainContent.classList.toggle('md:ml-20', isCollapsed);
+                mainContent.classList.toggle('ml-64', !isCollapsed);
+                mainContent.classList.toggle('md:ml-64', !isCollapsed);
+                sidebarLinks.forEach(span => span.classList.toggle('hidden', isCollapsed));
+                toggleIcon.className = isCollapsed ? 'fas fa-angle-right' : 'fas fa-angle-left';
+                localStorage.setItem('sidebarCollapsed', isCollapsed);
+            }
+            
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isCollapsed) {
+                sidebar.classList.add('w-20'); sidebar.classList.remove('w-64');
+                mainContent.classList.add('ml-20', 'md:ml-20'); mainContent.classList.remove('ml-64', 'md:ml-64');
+                sidebarLinks.forEach(span => span.classList.add('hidden'));
+                toggleIcon.className = 'fas fa-angle-right';
+            }
+            toggleButton.addEventListener('click', toggleSidebar);
+            document.querySelectorAll('#sidebar a').forEach(item => {
+                item.addEventListener('click', function() {
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('mobile-sidebar-hidden');
+                        document.getElementById('sidebarOverlay').classList.add('hidden');
+                    }
+                });
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            setupSidebarToggle();
+            mobileMenuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('mobile-sidebar-hidden'); sidebar.classList.toggle('mobile-sidebar-visible');
+                sidebarOverlay.classList.toggle('hidden');
+            });
+            sidebarOverlay.addEventListener('click', function() {
+                sidebar.classList.add('mobile-sidebar-hidden'); sidebar.classList.remove('mobile-sidebar-visible');
+                sidebarOverlay.classList.add('hidden');
+            });
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 768) {
+                    sidebar.classList.remove('mobile-sidebar-hidden'); sidebar.classList.add('mobile-sidebar-visible');
+                    sidebarOverlay.classList.add('hidden');
+                } else {
+                    sidebar.classList.add('mobile-sidebar-hidden'); sidebar.classList.remove('mobile-sidebar-visible');
+                }
+            });
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('#sidebar a').forEach(link => {
+                if (link.getAttribute('href') === currentPath) link.classList.add('bg-secondary', 'text-white', 'shadow-md');
+            });
+        });
+    </script>
+</body>
+</html>

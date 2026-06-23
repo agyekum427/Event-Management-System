@@ -1,0 +1,158 @@
+
+AHINSAN FEDERATION SITE - COMPLETE SETUP RECORD
+===============================================
+
+PROJECT LOCATION
+----------------
+C:\Users\agyek\Downloads\Ahinsan-federation-site-main
+
+===============================================
+1. OPENED PROJECT FOLDER
+===============================================
+
+Command used:
+
+cd C:\Users\agyek\Downloads\Ahinsan-federation-site-main
+
+===============================================
+2. CREATED VIRTUAL ENVIRONMENT
+===============================================
+
+Command used:
+
+python -m venv venv
+
+===============================================
+3. ACTIVATED VIRTUAL ENVIRONMENT
+===============================================
+
+Command used:
+
+venv\Scripts\activate
+
+Terminal changed to:
+
+(venv)
+
+===============================================
+4. INSTALLED REQUIREMENTS
+===============================================
+
+Command used:
+
+pip install -r requirements.txt
+
+Installed packages included:
+- Django
+- pillow
+- requests
+- qrcode
+- whitenoise
+- psycopg2-binary
+- django-cors-headers
+- django-widget-tweaks
+- gunicorn
+- arkesel_python
+- and others
+
+===============================================
+5. UPGRADED PIP
+===============================================
+
+Command used:
+
+python.exe -m pip install --upgrade pip
+
+===============================================
+6. FIXED ENVIRONMENT VARIABLE ERROR
+===============================================
+
+Error received:
+
+ARKESEL_API_KEY not found
+
+Solution:
+Created a .env file inside the project folder.
+
+===============================================
+7. .ENV FILE CONTENT
+===============================================
+
+SECRET_KEY=django-insecure-demo-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
+
+DATABASE_URL=sqlite:///db.sqlite3
+
+SITE_DOMAIN=127.0.0.1:8000
+SITE_NAME=Ahinsan Federation
+
+ARKESEL_API_KEY=testkey
+ARKESEL_SENDER_ID=TEST
+
+===============================================
+8. RAN MIGRATIONS
+===============================================
+
+Command used:
+
+python manage.py migrate
+
+===============================================
+9. CREATED ADMIN ACCOUNT
+===============================================
+
+Command used:
+
+python manage.py createsuperuser
+
+Account details:
+Username: sadmin
+Email: admin@gmail.com
+Password: 12345678
+
+===============================================
+10. STARTED DJANGO SERVER
+===============================================
+
+Command used:
+
+python manage.py runserver
+
+Local website:
+http://127.0.0.1:8000
+
+Admin panel:
+http://127.0.0.1:8000/admin
+
+===============================================
+11. IMPORTANT COMMANDS
+===============================================
+
+Activate virtual environment:
+venv\Scripts\activate
+
+Run server:
+python manage.py runserver
+
+Create migrations:
+python manage.py makemigrations
+
+Apply migrations:
+python manage.py migrate
+
+Create admin:
+python manage.py createsuperuser
+
+Deactivate virtual environment:
+deactivate
+
+===============================================
+12. NOTES
+===============================================
+
+- The project uses Django framework.
+- Database is SQLite.
+- .env file is required for the project to run.
+- ARKESEL keys used are test values for local development.
+

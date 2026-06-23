@@ -1,0 +1,146 @@
+{% extends 'members/base2.html' %} 
+{% load widget_tweaks %} 
+{% block title %}Registration{% endblock %} 
+{% block content %}
+
+<div class="w-full max-w-5xl mx-auto px-4 py-12">
+  <div class="bg-white rounded-3xl shadow-2xl shadow-gray-200/50 p-6 md:p-10 border border-gray-100 transition-all duration-300">
+    
+    <div class="relative mb-12 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+        Registration
+      </h1>
+      <div class="mx-auto mt-4 w-20 h-1.5 bg-orange-500 rounded-full"></div>
+      <p class="text-gray-500 mt-4 text-lg">Complete the form below to register a new member</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8" id="memberForm">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+            First Name <span class="text-orange-500">*</span>
+          </label>
+          <div class="relative group">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+              <i class="fas fa-user"></i>
+            </span>
+            {{ form.first_name|add_class:"w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" }}
+          </div>
+        </div>
+        
+        <div class="space-y-2">
+          <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+            Last Name <span class="text-orange-500">*</span>
+          </label>
+          <div class="relative group">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+              <i class="fas fa-user"></i>
+            </span>
+            {{ form.last_name|add_class:"w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label for="{{ form.email.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+          Email Address <span class="text-orange-500">*</span>
+        </label>
+        <div class="relative group">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+            <i class="fas fa-envelope"></i>
+          </span>
+          {{ form.email|add_class:"w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        {% for field in form %}
+        {% if field.name not in "first_name last_name email" %}
+        <div class="space-y-2">
+          <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-gray-700">
+            {% if field.name == 'guardian_name' %}Guardian Name{% elif field.name == 'guardian_phone_number' %}Emergency Contact{% else %}{{ field.label }}{% endif %}
+            {% if field.field.required %}<span class="text-orange-500">*</span>{% endif %}
+          </label>
+          <div class="relative group">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+              <i class="fas 
+              {% if field.name == 'phone_number' %}fa-phone{% elif field.name == 'date_of_birth' %}fa-calendar{% elif field.name == 'address' %}fa-map-marker-alt{% elif field.name == 'gender' %}fa-venus-mars{% elif field.name == 'profile_picture' %}fa-camera{% elif field.name == 'guardian_name' %}fa-user-shield{% elif field.name == 'guardian_phone_number' %}fa-phone-alt{% else %}fa-info-circle{% endif %}"></i>
+            </span>
+            {{ field|add_class:"w-full pl-11 pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" }}
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mt-10 pt-8 border-t border-gray-100">
+        <button type="submit" id="submitBtn" class="w-full sm:w-auto px-10 py-4 bg-orange-600 text-white font-bold rounded-xl shadow-lg shadow-orange-600/20 hover:bg-orange-700 focus:ring-4 focus:ring-orange-500/30 transition-all transform hover:scale-[1.02] flex items-center justify-center">
+          <i class="fas fa-user-plus mr-2"></i> Add Member
+          <span id="loadingSpinner" class="hidden ml-2"><i class="fas fa-spinner fa-spin"></i> Saving...</span>
+        </button>
+        <a href="{% url 'member_list' %}" class="w-full sm:w-auto px-10 py-4 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all text-center">
+          <i class="fas fa-arrow-left mr-2"></i> Back
+        </a>
+      </div>
+    </form>
+  </div>
+  
+  <div class="mt-8 bg-blue-50/50 border border-blue-100 rounded-2xl p-6">
+    <div class="flex items-start">
+      <i class="fas fa-info-circle text-blue-500 text-2xl mt-1"></i>
+      <div class="ml-4">
+        <h3 class="font-bold text-blue-900">Registration Tips</h3>
+        <ul class="mt-2 text-sm text-blue-700 space-y-1 list-disc list-inside">
+          <li>All fields with an asterisk (*) are required.</li>
+          <li>Include the country code for all phone numbers.</li>
+          <li>Ensure profile pictures are high-quality, clear headshots.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('memberForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    
+    form.addEventListener('submit', function(e) {
+      submitBtn.disabled = true;
+      loadingSpinner.classList.remove('hidden');
+      
+      const existingErrors = document.querySelectorAll('.form-error');
+      existingErrors.forEach(el => el.remove());
+      
+      let isValid = true;
+      form.querySelectorAll('[required]').forEach(field => {
+        if (!field.value.trim()) {
+          isValid = false;
+          field.classList.add('border-red-500', 'ring-red-500', 'bg-red-50');
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'text-red-500 text-xs mt-1 form-error font-medium';
+          errorDiv.textContent = 'This field is required';
+          field.parentNode.appendChild(errorDiv);
+        }
+      });
+      
+      if (!isValid) {
+        e.preventDefault();
+        submitBtn.disabled = false;
+        loadingSpinner.classList.add('hidden');
+      }
+    });
+    
+    form.querySelectorAll('input, select, textarea').forEach(input => {
+      input.addEventListener('input', function() {
+        this.classList.remove('border-red-500', 'ring-red-500', 'bg-red-50');
+        const errorDiv = this.parentNode.parentNode.querySelector('.form-error');
+        if (errorDiv) errorDiv.remove();
+      });
+    });
+  });
+</script>
+{% endblock %}
