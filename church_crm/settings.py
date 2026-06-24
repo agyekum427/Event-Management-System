@@ -64,7 +64,11 @@ SITE_ID = 1
 
 # Site domain configuration
 SITE_DOMAIN = config('SITE_DOMAIN', default='localhost:8000')
-SITE_NAME = config('SITE_NAME', default='Ahinsan Federation AYM')
+SITE_NAME = config('SITE_NAME', default='Event Management System')
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.onrender.com",
+]
 
 # No expiration for QR codes - they'll be permanent until user is deleted
 
